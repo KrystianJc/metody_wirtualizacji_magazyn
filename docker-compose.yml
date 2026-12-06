@@ -62,11 +62,16 @@ services:
     networks:
       - magazyn
 
+  # AI-assisted: configured by Codex (OpenAI), 2026-12-06.
+  # Purpose: pass PostgreSQL connection settings to Grafana's provisioned data source.
   grafana:
     image: grafana/grafana:13.3.1
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-magazyn_dev}
+      DB_USER: postgres
+      DB_NAME: ${DB_NAME:-magazyn}
+      DB_PASSWORD: ${DB_PASSWORD:-magazyn_dev}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
@@ -75,6 +80,9 @@ services:
       - '3001:3000'
     networks:
       - magazyn
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db_data:
