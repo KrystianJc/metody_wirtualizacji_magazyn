@@ -99,6 +99,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
 volumes:
   db_data:
   prometheus_data:
