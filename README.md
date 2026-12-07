@@ -57,12 +57,13 @@ Zdarzenie magazynowe jest reprezentowane przez obiekt:
 | Metoda i ścieżka | Dane wejściowe | Odpowiedź |
 |---|---|---|
 | `GET /health` | Brak | `200` — `{ "status": "ok" }`; `503` — brak połączenia z bazą |
+| `GET /metrics` | Brak | `200` — metryki w formacie tekstowym Prometheusa |
 | `GET /api/products` | Brak | `200` — lista produktów posortowana według ID |
 | `GET /api/products/:id` | ID w ścieżce URL | `200` — produkt; `400` — nieprawidłowe ID; `404` — brak produktu |
 | `POST /api/products` | Obiekt nowego produktu bez `id`; opcjonalny nagłówek `X-User` | `201` — dodany produkt; `400` — nieprawidłowe dane |
 | `PATCH /api/products/:id/stock` | `{ "amount": 2 }` — liczba sztuk do pobrania; opcjonalny nagłówek `X-User` | `200` — produkt ze zmienionym stanem; `400` — nieprawidłowe ID lub ilość; `404` — brak produktu; `409` — za mały stan |
 | `GET /api/products/:id/movements` | ID w ścieżce URL | `200` — historia zdarzeń produktu (najnowsze pierwsze), `[]` gdy brak; `400` — nieprawidłowe ID |
-| `GET /api/products/:id/history` | ID w ścieżce URL | `200` — historia zmian produktu z osobą i stanem przed/po |
+| `GET /api/products/:id/history` | ID w ścieżce URL | `200` — historia zmian produktu z osobą i stanem przed/po, `[]` gdy brak; `400` — nieprawidłowe ID |
 | `GET /api/stock-movements` | Brak | `200` — historia wszystkich zdarzeń (najnowsze pierwsze), również usuniętych produktów |
 | `GET /api/alerts` | Brak | `200` — alerty niskiego stanu (otwarte przed rozwiązanymi) |
 | `DELETE /api/products/:id` | Opcjonalny nagłówek `X-User` | `204` — produkt usunięty; `400` — nieprawidłowe ID; `404` — brak produktu |
@@ -127,6 +128,39 @@ Przy tworzeniu produktu jego ilość początkowa jest zapisywana w `initial_amou
 ### Usuwanie produktu
 
 `DELETE /api/products/:id` usuwa cały produkt i zapisuje zdarzenie `product_deleted`. Przy sukcesie zwraca `204 No Content`, czyli odpowiedź bez treści. Usunięcie jest twarde: `GET /api/products/:id` zwraca potem `404`, a wpisy historii pozostają dostępne przez `GET /api/stock-movements`.
+
+## Testy
+
+Testy automatyczne API znajdują się w `tests/api.test.js` i korzystają z wbudowanego w Node.js modułu `node:test` (bez dodatkowych zależności). Uruchamia je jedno polecenie z katalogu projektu:
+
+```bash
+docker compose run --rm tests
+```
+
+Serwis `tests` ma profil `test`, więc nie startuje przy zwykłym `docker compose up`. Działa w kontenerze `node:24-alpine` w sieci `magazyn` i łączy się z backendem pod adresem `http://backend:3000`. Przed testami Compose sam uruchamia bazę i backend i czeka, aż będą zdrowe. Po zmianach w kodzie backendu należy najpierw przebudować obraz: `docker compose up -d --build`.
+
+Oczekiwany wynik:
+
+```
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+```
+
+Zakres testów:
+
+- każdy endpoint API — poprawna odpowiedź oraz przypadki błędów (`400`, `404`, `409`),
+- zmiana od klienta — testy z przedrostkiem `Client change:` sprawdzają, że nagłówek `X-User` zapisuje się w historii jako `changed_by`, a przy braku nagłówka jako `unknown`.
+
+Testy tworzą własne produkty testowe i usuwają je po zakończeniu, więc przykładowe dane z `db/init.sql` pozostają bez zmian. Wpisy w historii (`stock_movements`, `product_history`) zostają, ponieważ historia zmian jest z założenia trwała.
+
+Nieprzetestowany automatycznie jest przypadek `GET /health` → `503`, ponieważ wymaga wyłączenia bazy w trakcie testów. Można go sprawdzić ręcznie:
+
+```bash
+docker compose stop db
+curl http://localhost:3000/health   # 503 {"error":"Database unreachable"}  (Windows: curl.exe)
+docker compose start db
+```
 
 ## Walidacja lokalizacji
 
