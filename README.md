@@ -128,6 +128,9 @@ Przy tworzeniu produktu jego ilość początkowa jest zapisywana w `initial_amou
 
 `DELETE /api/products/:id` usuwa cały produkt i zapisuje zdarzenie `product_deleted`. Przy sukcesie zwraca `204 No Content`, czyli odpowiedź bez treści. Usunięcie jest twarde: `GET /api/products/:id` zwraca potem `404`, a wpisy historii pozostają dostępne przez `GET /api/stock-movements`.
 
+### Uruchomie testów
+`docker compose run --rm tests`
+
 ## Walidacja lokalizacji
 
 Formularz frontendowy sprawdza, czy wskazane miejsce (sekcja, regał, półka i pozycja) jest już zajęte. Backend nie sprawdza unikalności lokalizacji.

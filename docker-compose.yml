@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-magazyn_dev}
       POSTGRES_DB: ${DB_NAME:-magazyn}
     volumes:
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql # volume z danymi dla początkowej inicjalizacji danych
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql # bind mount z danymi dla początkowej inicjalizacji danych
       - db_data:/var/lib/postgresql # volume Dockera
     networks:
       - magazyn
@@ -82,6 +82,21 @@ services:
       - magazyn
     depends_on:
       db:
+        condition: service_healthy
+  # AI-assisted: test runner service by Claude (Anthropic), 2026-11-25.
+  tests:
+    image: node:24-alpine
+    profiles: ['test'] # nie wywołuje się przy docker compose up, tylko wywowałanie wprost
+    working_dir: /tests
+    volumes:
+      - ./tests:/tests:ro
+    environment:
+      API_URL: http://backend:3000
+    command: ['node', '--test']
+    networks:
+      - magazyn
+    depends_on:
+      backend:
         condition: service_healthy
 
 volumes:
