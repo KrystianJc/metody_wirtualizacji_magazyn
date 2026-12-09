@@ -22,15 +22,15 @@ Produkt jest reprezentowany przez obiekt:
 
 ```json
 {
-  "id": 1,
-  "name": "Wiertarka Bosch",
-  "category": "Elektronarzędzia",
-  "amount": 15,
-  "initial_amount": 15,
-  "section": 2,
-  "rack": 4,
-  "shelf": 3,
-  "placement": 10
+	"id": 1,
+	"name": "Wiertarka Bosch",
+	"category": "Elektronarzędzia",
+	"amount": 15,
+	"initial_amount": 15,
+	"section": 2,
+	"rack": 4,
+	"shelf": 3,
+	"placement": 10
 }
 ```
 
@@ -40,13 +40,13 @@ Zdarzenie magazynowe jest reprezentowane przez obiekt:
 
 ```json
 {
-  "id": 5,
-  "product_id": 1,
-  "product_name": "Wiertarka Bosch",
-  "event_type": "stock_withdrawn",
-  "amount": 4,
-  "changed_by": "Jan Kowalski",
-  "created_at": "2026-11-10T11:45:12.456Z"
+	"id": 5,
+	"product_id": 1,
+	"product_name": "Wiertarka Bosch",
+	"event_type": "stock_withdrawn",
+	"amount": 4,
+	"changed_by": "Jan Kowalski",
+	"created_at": "2026-11-10T11:45:12.456Z"
 }
 ```
 
@@ -54,19 +54,19 @@ Zdarzenie magazynowe jest reprezentowane przez obiekt:
 
 ## Endpointy API
 
-| Metoda i ścieżka | Dane wejściowe | Odpowiedź |
-|---|---|---|
-| `GET /health` | Brak | `200` — `{ "status": "ok" }`; `503` — brak połączenia z bazą |
-| `GET /metrics` | Brak | `200` — metryki w formacie tekstowym Prometheusa |
-| `GET /api/products` | Brak | `200` — lista produktów posortowana według ID |
-| `GET /api/products/:id` | ID w ścieżce URL | `200` — produkt; `400` — nieprawidłowe ID; `404` — brak produktu |
-| `POST /api/products` | Obiekt nowego produktu bez `id`; opcjonalny nagłówek `X-User` | `201` — dodany produkt; `400` — nieprawidłowe dane |
-| `PATCH /api/products/:id/stock` | `{ "amount": 2 }` — liczba sztuk do pobrania; opcjonalny nagłówek `X-User` | `200` — produkt ze zmienionym stanem; `400` — nieprawidłowe ID lub ilość; `404` — brak produktu; `409` — za mały stan |
-| `GET /api/products/:id/movements` | ID w ścieżce URL | `200` — historia zdarzeń produktu (najnowsze pierwsze), `[]` gdy brak; `400` — nieprawidłowe ID |
-| `GET /api/products/:id/history` | ID w ścieżce URL | `200` — historia zmian produktu z osobą i stanem przed/po, `[]` gdy brak; `400` — nieprawidłowe ID |
-| `GET /api/stock-movements` | Brak | `200` — historia wszystkich zdarzeń (najnowsze pierwsze), również usuniętych produktów |
-| `GET /api/alerts` | Brak | `200` — alerty niskiego stanu (otwarte przed rozwiązanymi) |
-| `DELETE /api/products/:id` | Opcjonalny nagłówek `X-User` | `204` — produkt usunięty; `400` — nieprawidłowe ID; `404` — brak produktu |
+| Metoda i ścieżka                  | Dane wejściowe                                                             | Odpowiedź                                                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                     | Brak                                                                       | `200` — `{ "status": "ok" }`; `503` — brak połączenia z bazą                                                          |
+| `GET /metrics`                    | Brak                                                                       | `200` — metryki w formacie tekstowym Prometheusa                                                                      |
+| `GET /api/products`               | Brak                                                                       | `200` — lista produktów posortowana według ID                                                                         |
+| `GET /api/products/:id`           | ID w ścieżce URL                                                           | `200` — produkt; `400` — nieprawidłowe ID; `404` — brak produktu                                                      |
+| `POST /api/products`              | Obiekt nowego produktu bez `id`; opcjonalny nagłówek `X-User`              | `201` — dodany produkt; `400` — nieprawidłowe dane                                                                    |
+| `PATCH /api/products/:id/stock`   | `{ "amount": 2 }` — liczba sztuk do pobrania; opcjonalny nagłówek `X-User` | `200` — produkt ze zmienionym stanem; `400` — nieprawidłowe ID lub ilość; `404` — brak produktu; `409` — za mały stan |
+| `GET /api/products/:id/movements` | ID w ścieżce URL                                                           | `200` — historia zdarzeń produktu (najnowsze pierwsze), `[]` gdy brak; `400` — nieprawidłowe ID                       |
+| `GET /api/products/:id/history`   | ID w ścieżce URL                                                           | `200` — historia zmian produktu z osobą i stanem przed/po, `[]` gdy brak; `400` — nieprawidłowe ID                    |
+| `GET /api/stock-movements`        | Brak                                                                       | `200` — historia wszystkich zdarzeń (najnowsze pierwsze), również usuniętych produktów                                |
+| `GET /api/alerts`                 | Brak                                                                       | `200` — alerty niskiego stanu (otwarte przed rozwiązanymi)                                                            |
+| `DELETE /api/products/:id`        | Opcjonalny nagłówek `X-User`                                               | `204` — produkt usunięty; `400` — nieprawidłowe ID; `404` — brak produktu                                             |
 
 Pole `changed_by` w zdarzeniach historii wskazuje etykietę osoby przekazaną przez klienta w nagłówku HTTP `X-User`. Backend usuwa białe znaki z początku i końca wartości, a następnie zapisuje najwyżej 100 pierwszych znaków. Nagłówek jest opcjonalny: gdy go brakuje albo po usunięciu białych znaków jest pusty, `changed_by` przyjmuje wartość `"unknown"`. Jest to wyłącznie informacyjna etykieta — API nie uwierzytelnia jej ani nie sprawdza, kto wysłał żądanie. Klient powinien wysyłać ten nagłówek przy dodawaniu produktu, pobieraniu zapasu i usuwaniu produktu.
 
@@ -74,7 +74,7 @@ Błędy API zwracające treść mają format JSON:
 
 ```json
 {
-  "error": "Product not found"
+	"error": "Product not found"
 }
 ```
 
@@ -84,13 +84,13 @@ Błędy API zwracające treść mają format JSON:
 
 ```json
 {
-  "name": "Wiertarka Bosch",
-  "category": "Elektronarzędzia",
-  "amount": 15,
-  "section": 2,
-  "rack": 4,
-  "shelf": 3,
-  "placement": 10
+	"name": "Wiertarka Bosch",
+	"category": "Elektronarzędzia",
+	"amount": 15,
+	"section": 2,
+	"rack": 4,
+	"shelf": 3,
+	"placement": 10
 }
 ```
 
@@ -107,7 +107,7 @@ Content-Type: application/json
 
 ```json
 {
-  "amount": 2
+	"amount": 2
 }
 ```
 
@@ -165,3 +165,120 @@ docker compose start db
 ## Walidacja lokalizacji
 
 Formularz frontendowy sprawdza, czy wskazane miejsce (sekcja, regał, półka i pozycja) jest już zajęte. Backend nie sprawdza unikalności lokalizacji.
+
+## Kubernetes
+
+Aplikację można też wdrożyć w Kubernetesie. Manifesty znajdują się w katalogu `k8s/`. Wymagany jest Docker Desktop z włączonym Kubernetesem (Settings → Kubernetes → Enable Kubernetes, typ klastra kubeadm). Działanie klastra sprawdzisz poleceniem `kubectl get nodes` (status `Ready`).
+
+| Plik                        | Zawartość                                                   |
+| --------------------------- | ----------------------------------------------------------- |
+| `00-namespace.yaml`         | namespace `magazyn` dla wszystkich zasobów                  |
+| `01-db-secret.yaml`         | hasło do bazy (Secret)                                      |
+| `02-db-init.yaml`           | `db/init.sql` jako ConfigMap                                |
+| `03-prometheus-config.yaml` | `prometheus/prometheus.yml` jako ConfigMap                  |
+| `04-grafana-config.yaml`    | provisioning i dashboard Grafany jako ConfigMap             |
+| `05-grafana-secret.yaml`    | hasło administratora Grafany (Secret)                       |
+| `10-db.yaml`                | PostgreSQL: PersistentVolumeClaim, Deployment, Service `db` |
+| `20-backend.yaml`           | backend: Deployment, Service `backend`                      |
+| `30-frontend.yaml`          | frontend: Deployment, Service NodePort `30080`              |
+| `40-prometheus.yaml`        | Prometheus: Deployment, Service NodePort `30090`            |
+| `50-grafana.yaml`           | Grafana: Deployment, Service NodePort `30001`               |
+| `tests/`                    | testy API jako Job (ConfigMap z `tests/api.test.js` i Job)  |
+
+Pliki są numerowane, ponieważ `kubectl apply -f k8s/` stosuje je w kolejności alfabetycznej, a namespace musi powstać jako pierwszy. Katalog `tests/` nie jest stosowany przy wdrożeniu (kubectl nie wchodzi do podkatalogów), więc testy uruchamia się osobno — jest to odpowiednik profilu `test` w Compose.
+
+Różnice względem Docker Compose:
+
+- Obrazy backendu i frontendu buduje się ręcznie (`docker build`). Manifesty używają ich lokalnie (`imagePullPolicy: Never`), bez rejestru obrazów.
+- Nie ma `depends_on`. Backend kończy działanie, gdy baza jest niedostępna, a Kubernetes restartuje go, dopóki połączenie się nie uda. Gotowość Podów sprawdzają `readinessProbe`.
+- Hasła są przechowywane w Secretach, z tymi samymi wartościami deweloperskimi co domyślne w Compose (`magazyn_dev`). Secret koduje wartości w base64, ale ich nie szyfruje.
+- Dane bazy przetrwają restart Poda dzięki PersistentVolumeClaim. Prometheus i Grafana nie mają wolumenów: zebrane metryki i zmiany wprowadzone w interfejsie Grafany znikają po restarcie Poda, a dashboard i źródła danych wczytują się ponownie z ConfigMapy.
+- Pliki `02`, `03`, `04` i `tests/configmap.yaml` są kopiami plików z repozytorium. Po zmianie oryginału trzeba je wygenerować ponownie (polecenia w nagłówkach plików i w ściądze poniżej).
+- Backend ma jedną replikę, ponieważ Prometheus pobiera metryki przez Service — przy kilku replikach każde pobranie trafiałoby do innego Poda z osobnymi licznikami.
+
+## Ściąga poleceń
+
+### Docker Compose
+
+| Cel                               | Polecenie                                                      |
+| --------------------------------- | -------------------------------------------------------------- |
+| Uruchomienie z budowaniem obrazów | `docker compose up -d --build`                                 |
+| Stan kontenerów                   | `docker compose ps`                                            |
+| Logi backendu                     | `docker compose logs backend`                                  |
+| Testy                             | `docker compose run --rm tests`                                |
+| Zatrzymanie                       | `docker compose down`                                          |
+| Czysta instalacja (usuwa dane)    | `docker compose down -v`, potem `docker compose up -d --build` |
+
+Adresy: aplikacja `http://localhost:8080`, API `http://localhost:3000`, Prometheus `http://localhost:9090`, Grafana `http://localhost:3001` (`admin` / `magazyn_dev`).
+
+### Kubernetes
+
+Wdrożenie od zera:
+
+```bash
+docker build -t magazyn-backend:1.0 ./backend
+docker build -t magazyn-frontend:1.0 ./frontend
+kubectl apply -f k8s/
+kubectl get pods,svc -n magazyn
+```
+
+Testy:
+
+```bash
+kubectl apply -f k8s/tests/
+kubectl logs -n magazyn job/api-tests -f
+kubectl get jobs -n magazyn
+```
+
+Zakończony Job zostaje w klastrze razem z logami, a ponowne `apply` zwraca `unchanged` i nie uruchamia testów. Przed kolejnym uruchomieniem trzeba usunąć poprzedni Job:
+
+```bash
+kubectl delete job api-tests -n magazyn
+kubectl apply -f k8s/tests/
+```
+
+Po zmianie kodu backendu lub frontendu (przebudowanie obrazu i restart Poda):
+
+```bash
+docker build -t magazyn-backend:1.0 ./backend
+kubectl rollout restart deployment/backend -n magazyn
+```
+
+Po zmianie plików, z których powstały ConfigMapy (na Windowsie w PowerShellu polecenie z `>` należy objąć `cmd /c "..."`):
+
+```bash
+# db/init.sql — wykonuje się tylko na pustej bazie, więc potrzebne jest wdrożenie od zera
+kubectl create configmap db-init --from-file=init.sql=db/init.sql -n magazyn --dry-run=client -o yaml > k8s/02-db-init.yaml
+
+# prometheus/prometheus.yml
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n magazyn --dry-run=client -o yaml > k8s/03-prometheus-config.yaml
+kubectl apply -f k8s/03-prometheus-config.yaml
+kubectl rollout restart deployment/prometheus -n magazyn
+
+# pliki Grafany
+kubectl create configmap grafana-config --from-file=grafana/provisioning/datasources/datasource.yml --from-file=grafana/provisioning/dashboards/dashboards.yml --from-file=grafana/dashboards/magazyn.json -n magazyn --dry-run=client -o yaml > k8s/04-grafana-config.yaml
+kubectl apply -f k8s/04-grafana-config.yaml
+kubectl rollout restart deployment/grafana -n magazyn
+
+# tests/api.test.js
+kubectl create configmap api-tests --from-file=api.test.js=tests/api.test.js -n magazyn --dry-run=client -o yaml > k8s/tests/configmap.yaml
+```
+
+Diagnostyka:
+
+```bash
+kubectl logs -n magazyn deployment/backend
+kubectl describe pod -n magazyn -l app=backend
+```
+
+Usunięcie całego wdrożenia razem z danymi bazy:
+
+```bash
+kubectl delete namespace magazyn
+```
+
+Adresy: aplikacja `http://localhost:30080`, Prometheus `http://localhost:30090`, Grafana `http://localhost:30001` (`admin` / `magazyn_dev`). API backendu nie jest wystawione na zewnątrz — dostęp przez nginx (`http://localhost:30080/api/...`) albo `kubectl port-forward -n magazyn svc/backend 3100:3000`.
+
+## Użycie AI
+
+Część kodu i konfiguracji powstała z pomocą narzędzi AI: Claude (Anthropic) i Codex (OpenAI). Fragmenty wygenerowane lub współtworzone przez AI są oznaczone w kodzie komentarzem `AI-assisted` z nazwą narzędzia, datą i opisem celu.
