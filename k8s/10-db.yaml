@@ -11,6 +11,7 @@ spec:
   resources:
     requests:
       storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -57,6 +58,7 @@ spec:
         - name: init
           configMap:
             name: db-init
+---
 apiVersion: v1
 kind: Service
 metadata:
