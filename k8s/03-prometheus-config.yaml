@@ -1,0 +1,14 @@
+# AI-assisted: generation command by Claude (Anthropic), 2026-12-09.
+# Purpose: prometheus/prometheus.yml as a ConfigMap. Do not edit by hand, regenerate with:
+# cmd /c "kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n magazyn --dry-run=client -o yaml > k8s\03-prometheus-config.yaml"
+
+apiVersion: v1
+data:
+  prometheus.yml:
+    "global:\r\n  scrape_interval: 5s\r\n\r\nscrape_configs:\r\n  -
+    job_name: backend\r\n    static_configs:\r\n      - targets: ['backend:3000']
+    # domyślnie odpytuje /metrics\r\n"
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: magazyn
