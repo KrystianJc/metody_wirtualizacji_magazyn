@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      // AI-assisted: Configured by Codex (OpenAI), 2026-12-10, to provide router services required by RouterLink.
+      providers: [provideRouter([])],
     })
       .compileComponents();
   });
@@ -15,10 +18,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should render the navigation and router outlet', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+    fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    expect(compiled.querySelector('nav')?.textContent).toContain('System magazynowy');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });
