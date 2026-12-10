@@ -33,6 +33,20 @@ if (redisClient) {
 		.catch((err) => console.error('Failed to connect to Redis:', err.message));
 }
 
+// AI-assisted: implemented by Codex (OpenAI), 2026-12-10.
+// Purpose: remove the cached product list after successful writes without making Redis a requirement for database operations.
+async function invalidateProductsCache() {
+	if (!redisClient?.isReady) {
+		return;
+	}
+
+	try {
+		await redisClient.del(PRODUCTS_CACHE_KEY);
+	} catch (err) {
+		console.error('Failed to invalidate products cache:', err.message);
+	}
+}
+
 // obsługa błędu puli gdy zgłosi błąd, aby Node nie kończył procesu
 pool.on('error', (err) => {
 	console.error('Unexpected database error:', err.message);
@@ -200,6 +214,7 @@ app.post('/api/products', async (req, res) => {
 			[product.id, product.name, product.amount, user],
 		);
 		await client.query('COMMIT');
+		await invalidateProductsCache();
 
 		res.status(201).json(product);
 	} catch (err) {
@@ -270,6 +285,7 @@ app.patch('/api/products/:id/stock', async (req, res) => {
 		);
 		await client.query('COMMIT');
 		stockWithdrawn.labels(product.name).inc(amount);
+		await invalidateProductsCache();
 
 		res.json(product);
 	} catch (err) {
@@ -317,6 +333,7 @@ app.delete('/api/products/:id', async (req, res) => {
 			[product.name, product.amount, user],
 		);
 		await client.query('COMMIT');
+		await invalidateProductsCache();
 		res.status(204).send();
 	} catch (err) {
 		await client.query('ROLLBACK');
