@@ -2,6 +2,25 @@
 
 Aplikacja do przeglądania produktów w magazynie, dodawania ich oraz pobierania ze stanu.
 
+## Architektura
+
+Aplikacja składa się z frontendu Angular, backendu HTTP w Node.js/Express oraz usług przechowujących dane i wspierających monitoring. W środowisku Docker Compose usługi komunikują się w prywatnej sieci `magazyn`.
+
+```mermaid
+flowchart LR
+    U[Przeglądarka] -->|HTTP :8080| F[Frontend Angular<br/>Nginx]
+    F -->|/api| B[Backend Node.js / Express<br/>:3000]
+    B -->|SQL| DB[(PostgreSQL<br/>produkty i historia)]
+    B -->|cache listy produktów| R[(Redis)]
+    P[Prometheus<br/>:9090] -->|scrape /metrics| B
+    G[Grafana<br/>:3001] -->|dashboard i źródła danych| P
+    G -->|źródło PostgreSQL| DB
+```
+
+Frontend jest serwowany przez Nginx na porcie `8080`; Nginx przekazuje żądania API do backendu. Backend udostępnia REST API, sprawdza stan połączenia z bazą przez `/health` i zbiera metryki Prometheusa pod `/metrics`. PostgreSQL przechowuje produkty, zdarzenia magazynowe, historię zmian i alerty. Redis przyspiesza `GET /api/products` przez 30-sekundowy cache; jeśli Redis jest niedostępny, backend obsługuje żądania bez cache.
+
+Prometheus odpytuje backend o metryki, a Grafana udostępnia dashboard i ma PostgreSQL jako źródło danych. Testy API uruchamiane są osobnym, profilowanym serwisem Compose i komunikują się bezpośrednio z backendem. W Kubernetesie te same główne komponenty są uruchamiane jako osobne zasoby opisane w `k8s/`.
+
 ## Uruchomienie
 
 Wymagany jest Docker z Docker Compose. Usługi uruchomisz z katalogu projektu:
