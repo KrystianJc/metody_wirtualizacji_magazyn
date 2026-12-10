@@ -12,6 +12,17 @@ docker compose up -d --build
 
 Aplikacja jest dostępna pod adresem `http://localhost:8080`, Grafana pod `http://localhost:3001`, a Prometheus pod `http://localhost:9090`. Domyślne konto Grafany to `admin`; hasło jest ustawiane zmienną `GRAFANA_PASSWORD` z pliku `.env` (domyślnie `magazyn_dev`). Dashboard „Magazyn – backend” oraz źródła danych są provisionowane automatycznie.
 
+## Lokalny build frontendu
+
+Do lokalnego zbudowania frontendu wymagany jest Node.js 24. Wykonaj polecenia w katalogu `frontend/`:
+
+```bash
+npm ci
+npm run build
+```
+
+Gotowe pliki produkcyjne znajdziesz w `frontend/dist/`. Backend nie wymaga osobnego kroku kompilacji; jego obraz Docker uruchamia aplikację bezpośrednio przez Node.js.
+
 Skrypt `db/init.sql` tworzy schemat i przykładowe dane tylko przy pierwszym uruchomieniu PostgreSQL, gdy wolumen `db_data` jest pusty. Aby rozpocząć od czystej instalacji, wykonaj `docker compose down -v`, a potem ponownie `docker compose up -d --build`. Usunie to wszystkie wolumeny Compose, w tym dane PostgreSQL, Grafany i Prometheusa.
 
 ## Format wymiany danych
