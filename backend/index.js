@@ -1,6 +1,9 @@
 import express from 'express';
 import pg from 'pg';
 import promClient from 'prom-client';
+// AI-assisted: configured by Codex (OpenAI), 2026-12-10.
+// Purpose: connect the backend to Redis as the foundation for caching product reads.
+import { createClient } from 'redis';
 
 // włączenie gotowych metryk Node
 promClient.collectDefaultMetrics();
@@ -12,6 +15,21 @@ const pool = new pg.Pool({
 	password: process.env.DB_PASSWORD,
 	database: process.env.DB_NAME,
 });
+// AI-assisted: configured by Codex (OpenAI), 2026-12-10.
+// Purpose: connect the backend to Redis as the foundation for caching product reads.
+const redisClient = process.env.REDIS_URL
+	? createClient({ url: process.env.REDIS_URL })
+	: null;
+
+if (redisClient) {
+	redisClient.on('error', (err) => {
+		console.error('Redis client error:', err.message);
+	});
+	redisClient
+		.connect()
+		.then(() => console.log('Connected to Redis'))
+		.catch((err) => console.error('Failed to connect to Redis:', err.message));
+}
 
 // obsługa błędu puli gdy zgłosi błąd, aby Node nie kończył procesu
 pool.on('error', (err) => {
