@@ -20,6 +20,8 @@ const pool = new pg.Pool({
 const redisClient = process.env.REDIS_URL
 	? createClient({ url: process.env.REDIS_URL })
 	: null;
+const PRODUCTS_CACHE_KEY = 'products:list';
+const PRODUCTS_CACHE_TTL_SECONDS = 30;
 
 if (redisClient) {
 	redisClient.on('error', (err) => {
@@ -112,8 +114,34 @@ app.get('/metrics', async (req, res) => {
 	res.send(await promClient.register.metrics());
 });
 
+// AI-assisted: implemented by Codex (OpenAI), 2026-12-10.
+// Purpose: cache the product list briefly and keep PostgreSQL as the fallback when Redis is unavailable.
 app.get('/api/products', async (req, res) => {
+	if (redisClient?.isReady) {
+		try {
+			const cachedProducts = await redisClient.get(PRODUCTS_CACHE_KEY);
+			if (cachedProducts !== null) {
+				return res.json(JSON.parse(cachedProducts));
+			}
+		} catch (err) {
+			console.error('Failed to read products from Redis:', err.message);
+		}
+	}
+
 	const result = await pool.query('SELECT * FROM products ORDER BY id');
+
+	if (redisClient?.isReady) {
+		try {
+			await redisClient.setEx(
+				PRODUCTS_CACHE_KEY,
+				PRODUCTS_CACHE_TTL_SECONDS,
+				JSON.stringify(result.rows),
+			);
+		} catch (err) {
+			console.error('Failed to cache products in Redis:', err.message);
+		}
+	}
+
 	res.json(result.rows);
 });
 
