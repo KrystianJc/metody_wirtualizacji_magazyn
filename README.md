@@ -12,6 +12,8 @@ docker compose up -d --build
 
 Aplikacja jest dostępna pod adresem `http://localhost:8080`, Grafana pod `http://localhost:3001`, a Prometheus pod `http://localhost:9090`. Domyślne konto Grafany to `admin`; hasło jest ustawiane zmienną `GRAFANA_PASSWORD` z pliku `.env` (domyślnie `magazyn_dev`). Dashboard „Magazyn – backend” oraz źródła danych są provisionowane automatycznie.
 
+Aby ustawić własne hasła lub nazwę bazy, skopiuj `.env.example` do `.env` i zmień wartości w nowym pliku. Bez `.env` Compose użyje wartości domyślnych.
+
 ## Lokalny build frontendu
 
 Do lokalnego zbudowania frontendu wymagany jest Node.js 24. Wykonaj polecenia w katalogu `frontend/`:
@@ -21,7 +23,31 @@ npm ci
 npm run build
 ```
 
-Gotowe pliki produkcyjne znajdziesz w `frontend/dist/`. Backend nie wymaga osobnego kroku kompilacji; jego obraz Docker uruchamia aplikację bezpośrednio przez Node.js.
+Gotowe pliki produkcyjne znajdziesz w `frontend/dist/frontend/browser/`. Backend nie wymaga osobnego kroku kompilacji; jego obraz Docker uruchamia aplikację bezpośrednio przez Node.js.
+
+## Lokalny serwer developerski frontendu
+
+Najpierw uruchom backend wraz z bazą i Redisem z katalogu projektu:
+
+```bash
+docker compose up -d --build backend
+```
+
+Następnie w drugim terminalu uruchom frontend:
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+Frontend developerski będzie dostępny pod `http://localhost:4200`. Konfiguracja `frontend/proxy.conf.json` przekazuje żądania `/api` do backendu na porcie `3000`.
+
+## Cache Redis
+
+Docker Compose uruchamia Redis jako wewnętrzną usługę; port Redis nie jest wystawiony na hoście. Backend używa go do cache’owania odpowiedzi `GET /api/products` przez 30 sekund. Przy braku wpisu pobiera dane z PostgreSQL i zapisuje je w Redisie. Po udanym dodaniu produktu, pobraniu zapasu albo usunięciu produktu wpis cache jest unieważniany.
+
+Jeśli Redis jest niedostępny, backend pomija cache i nadal obsługuje żądania przez PostgreSQL. Redis jest uruchamiany zarówno przez Docker Compose, jak i manifesty Kubernetes.
 
 Skrypt `db/init.sql` tworzy schemat i przykładowe dane tylko przy pierwszym uruchomieniu PostgreSQL, gdy wolumen `db_data` jest pusty. Aby rozpocząć od czystej instalacji, wykonaj `docker compose down -v`, a potem ponownie `docker compose up -d --build`. Usunie to wszystkie wolumeny Compose, w tym dane PostgreSQL, Grafany i Prometheusa.
 
@@ -148,7 +174,7 @@ Testy automatyczne API znajdują się w `tests/api.test.js` i korzystają z wbud
 docker compose run --rm tests
 ```
 
-Serwis `tests` ma profil `test`, więc nie startuje przy zwykłym `docker compose up`. Działa w kontenerze `node:24-alpine` w sieci `magazyn` i łączy się z backendem pod adresem `http://backend:3000`. Przed testami Compose sam uruchamia bazę i backend i czeka, aż będą zdrowe. Po zmianach w kodzie backendu należy najpierw przebudować obraz: `docker compose up -d --build`.
+Serwis `tests` ma profil `test`, więc nie startuje przy zwykłym `docker compose up`. Działa w kontenerze `node:24-alpine` w sieci `magazyn` i łączy się z backendem pod adresem `http://backend:3000`. Przed testami Compose uruchamia bazę, Redis i backend oraz czeka, aż będą zdrowe. Po zmianach w kodzie backendu należy najpierw przebudować obraz: `docker compose up -d --build`.
 
 Oczekiwany wynik:
 
@@ -173,6 +199,13 @@ curl http://localhost:3000/health   # 503 {"error":"Database unreachable"}  (Win
 docker compose start db
 ```
 
+Testy jednostkowe frontendu korzystają z Vitest. Uruchom je z katalogu `frontend/`:
+
+```bash
+npm ci
+npm test -- --watch=false
+```
+
 ## Walidacja lokalizacji
 
 Formularz frontendowy sprawdza, czy wskazane miejsce (sekcja, regał, półka i pozycja) jest już zajęte. Backend nie sprawdza unikalności lokalizacji.
@@ -190,6 +223,7 @@ Aplikację można też wdrożyć w Kubernetesie. Manifesty znajdują się w kata
 | `04-grafana-config.yaml`    | provisioning i dashboard Grafany jako ConfigMap             |
 | `05-grafana-secret.yaml`    | hasło administratora Grafany (Secret)                       |
 | `10-db.yaml`                | PostgreSQL: PersistentVolumeClaim, Deployment, Service `db` |
+| `15-redis.yaml`             | Redis: Deployment i wewnętrzny Service `redis`               |
 | `20-backend.yaml`           | backend: Deployment, Service `backend`                      |
 | `30-frontend.yaml`          | frontend: Deployment, Service NodePort `30080`              |
 | `40-prometheus.yaml`        | Prometheus: Deployment, Service NodePort `30090`            |
@@ -201,6 +235,7 @@ Pliki są numerowane, ponieważ `kubectl apply -f k8s/` stosuje je w kolejności
 Różnice względem Docker Compose:
 
 - Obrazy backendu i frontendu buduje się ręcznie (`docker build`). Manifesty używają ich lokalnie (`imagePullPolicy: Never`), bez rejestru obrazów.
+- Redis działa jako pojedynczy Pod bez trwałego wolumenu. Po restarcie wpisy cache znikają i są odtwarzane z PostgreSQL przy kolejnym żądaniu `GET /api/products`.
 - Nie ma `depends_on`. Backend kończy działanie, gdy baza jest niedostępna, a Kubernetes restartuje go, dopóki połączenie się nie uda. Gotowość Podów sprawdzają `readinessProbe`.
 - Hasła są przechowywane w Secretach, z tymi samymi wartościami deweloperskimi co domyślne w Compose (`magazyn_dev`). Secret koduje wartości w base64, ale ich nie szyfruje.
 - Dane bazy przetrwają restart Poda dzięki PersistentVolumeClaim. Prometheus i Grafana nie mają wolumenów: zebrane metryki i zmiany wprowadzone w interfejsie Grafany znikają po restarcie Poda, a dashboard i źródła danych wczytują się ponownie z ConfigMapy.
