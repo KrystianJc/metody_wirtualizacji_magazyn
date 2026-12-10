@@ -28,6 +28,8 @@ spec:
               value: postgres
             - name: DB_NAME
               value: magazyn
+            - name: REDIS_URL
+              value: redis://redis:6379
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
