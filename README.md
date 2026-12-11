@@ -33,17 +33,6 @@ Aplikacja jest dostępna pod adresem `http://localhost:8080`, Grafana pod `http:
 
 Aby ustawić własne hasła lub nazwę bazy, skopiuj `.env.example` do `.env` i zmień wartości w nowym pliku. Bez `.env` Compose użyje wartości domyślnych.
 
-## Lokalny build frontendu
-
-Do lokalnego zbudowania frontendu wymagany jest Node.js 24. Wykonaj polecenia w katalogu `frontend/`:
-
-```bash
-npm ci
-npm run build
-```
-
-Gotowe pliki produkcyjne znajdziesz w `frontend/dist/frontend/browser/`. Backend nie wymaga osobnego kroku kompilacji; jego obraz Docker uruchamia aplikację bezpośrednio przez Node.js.
-
 ## Lokalny serwer developerski frontendu
 
 Najpierw uruchom backend wraz z bazą i Redisem z katalogu projektu:
