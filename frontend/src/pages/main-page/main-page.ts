@@ -27,6 +27,7 @@ export class MainPage {
     ...new Set((this.backendData() ?? []).map((item) => item.category)),
   ]);
 
+  // Filtry działają na aktualnie załadowanej liście bez kolejnego zapytania.
   filteredMainProducts = computed(() => {
     const products = this.backendData() ?? [];
     const category = this.selectedCategoryMain();
@@ -74,6 +75,7 @@ export class MainPage {
     const actor = window.prompt('Kto wykonuje tę zmianę?');
     if (!actor?.trim()) return;
 
+    // Pobranie całego zapasu usuwa produkt, mniejsza ilość tylko zmniejsza stan.
     const request = amount === available
       ? this.productService.deleteProduct(id, actor.trim())
       : this.productService.pickup(id, amount, actor.trim());

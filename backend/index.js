@@ -66,6 +66,7 @@ const stockWithdrawn = new promClient.Counter({
 	labelNames: ['product'],
 });
 
+// Po zakończeniu każdego żądania zapisz metodę, trasę i kod odpowiedzi w metrykach.
 app.use((req, res, next) => {
 	res.on('finish', () => {
 		httpRequests // kolejnosc lables musi sie zgadzac z const httpRequests
@@ -142,6 +143,7 @@ app.get('/api/products', async (req, res) => {
 		}
 	}
 
+	// Przy braku wpisu w Redisie źródłem danych pozostaje PostgreSQL.
 	const result = await pool.query('SELECT * FROM products ORDER BY id');
 
 	if (redisClient?.isReady) {
@@ -196,6 +198,7 @@ app.post('/api/products', async (req, res) => {
 		}
 	}
 
+	// Zapis produktu, historii, ruchu i alertu tworzy jedną transakcję.
 	const client = await pool.connect();
 	try {
 		await client.query('BEGIN');
@@ -243,6 +246,7 @@ app.patch('/api/products/:id/stock', async (req, res) => {
 
 	try {
 		await client.query('BEGIN');
+		// Blokada wiersza chroni przed równoczesnym pobraniem tych samych sztuk.
 		const previousResult = await client.query('SELECT * FROM products WHERE id = $1 FOR UPDATE', [id]);
 		if (previousResult.rowCount === 0) {
 			await client.query('ROLLBACK');
@@ -276,6 +280,7 @@ app.patch('/api/products/:id/stock', async (req, res) => {
 		}
 
 		const product = result.rows[0];
+		// Alert i historia są zatwierdzane razem ze zmianą stanu magazynowego.
 		await updateLowStockAlert(client, product);
 		await recordProductHistory(client, { product, eventType: 'stock_withdrawn', actor: user, before: previous, after: product });
 		await client.query(
@@ -321,6 +326,7 @@ app.delete('/api/products/:id', async (req, res) => {
 		}
 
 		const product = deleted.rows[0];
+		// Usunięcie produktu i powiązane wpisy audytowe pozostają w jednej transakcji.
 		await client.query(
 			`UPDATE stock_alerts SET status = 'resolved', resolved_at = NOW()
 			 WHERE product_id = $1 AND status = 'open'`,
@@ -410,6 +416,7 @@ app.get('/api/alerts', async (req, res) => {
 
 
 
+// Serwer zaczyna nasłuchiwać dopiero po potwierdzeniu połączenia z bazą.
 pool.query('SELECT 1')
 	.then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)))
 	.catch((err) => {

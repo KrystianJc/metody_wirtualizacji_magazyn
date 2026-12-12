@@ -19,3 +19,13 @@ export interface ProductHistoryEntry {
   after_data: Product | null;
   created_at: string;
 }
+
+export interface StockMovement {
+  id: number;
+  amount: number;
+  created_at: string;
+  product_id: number | null;
+  product_name: string;
+  changed_by: string;
+  event_type: 'product_added' | 'stock_withdrawn' | 'product_deleted';
+}

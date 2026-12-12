@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Product, ProductHistoryEntry } from '../interfaces/product';
+import { Product, ProductHistoryEntry, StockMovement } from '../interfaces/product';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -9,6 +9,7 @@ export class ProductService {
   products = signal<Product[]>([]);
   loading = signal(false);
 
+  // Dane listy są współdzielone przez widoki aplikacji.
   loadProducts() {
     this.loading.set(true);
 
@@ -45,7 +46,12 @@ export class ProductService {
     return this.http.get<ProductHistoryEntry[]>(`/api/products/${id}/history`);
   }
 
+  getStockMovements() {
+    return this.http.get<StockMovement[]>('/api/stock-movements');
+  }
+
   private userHeaders(user: string) {
+    // Backend zapisuje tę wartość przy zmianie stanu magazynowego.
     return new HttpHeaders({ 'X-User': user });
   }
 }
